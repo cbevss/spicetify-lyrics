@@ -1,0 +1,7 @@
+{
+  "name": "Lyrics Plus Enhanced",
+  "description": "Spotify-style lyrics with synced, karaoke and unsynced modes, smooth following, manual scrolling, color controls and optional global playback shortcuts.",
+  "preview": "preview.svg",
+  "readme": "README.md",
+  "tags": ["lyrics", "karaoke", "custom-app"]
+}
