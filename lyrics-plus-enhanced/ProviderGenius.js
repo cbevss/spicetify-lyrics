@@ -81,8 +81,20 @@ const ProviderGenius = (() => {
     const htmlDoc = parser.parseFromString(body, "text/html");
     const lyricsDiv = htmlDoc.querySelectorAll('div[data-lyrics-container="true"]');
 
+    // Genius's HTML (and whatever proxy fetched it) is never put on the page as-is: only its text and
+    // line breaks are kept, so nothing in it can run code inside Spotify.
+    const escapeText = (t) => t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    const toSafeHtml = (node) => {
+      let out = "";
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) out += escapeText(child.textContent);
+        else if (child.nodeName === "BR") out += "<br>";
+        else if (child.nodeType === Node.ELEMENT_NODE && !["SCRIPT", "STYLE"].includes(child.nodeName) && !child.hasAttribute("data-exclude-from-selection")) out += toSafeHtml(child);
+      }
+      return out;
+    };
     for (const i of lyricsDiv) {
-      lyrics += `${i.innerHTML}<br>`;
+      lyrics += `${toSafeHtml(i)}<br>`;
     }
 
     if (!lyrics?.length) {
